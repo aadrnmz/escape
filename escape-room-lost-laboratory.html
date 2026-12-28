@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#21150f" />
+    <title>Escape Room: The Lost Laboratory</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+      :root {
+        --bg: #21150f;
+        --panel: #2d1d14;
+        --panel2: #392519;
+        --gold: #f3c94f;
+        --gold2: #ffe68c;
+        --text: #f7edda;
+        --muted: #bda98d;
+        --red: #f16c5b;
+        --green: #74d69a;
+        --line: #63432a;
+        --mono: "DM Mono", monospace;
+        --sans: "Space Grotesk", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 50% -15%, #57371d 0%, var(--bg) 55%);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--gold2);
+        outline-offset: 3px;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: auto;
+        padding: 24px clamp(16px, 4vw, 46px) 48px;
+      }
+      .topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid #6c4a28;
+        padding: 6px 0 16px;
+        margin-bottom: 24px;
+      }
+      .brand {
+        font-size: 0.8rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 700;
+      }
+      .eyebrow {
+        color: var(--gold);
+        font: 500 0.75rem var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .screen {
+        display: none;
+      }
+      .screen.active {
+        display: block;
+      }
+      .hero {
+        text-align: center;
+        padding: clamp(36px, 8vh, 84px) 0 32px;
+      }
+      .mark {
+        font-size: 3rem;
+        filter: drop-shadow(0 0 16px #f3c94f66);
+      }
+      h1 {
+        font-size: clamp(2.4rem, 7vw, 5.3rem);
+        line-height: 0.96;
+        letter-spacing: -0.065em;
+        margin: 14px auto 18px;
+        max-width: 850px;
+        color: var(--gold2);
+      }
+      h1 span {
+        display: block;
+        color: var(--text);
+        font-size: 0.56em;
+        letter-spacing: 0.02em;
+        margin-top: 14px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.7;
+        max-width: 650px;
+        margin: 0 auto 28px;
+      }
+      .storybox,
+      .card {
+        background: linear-gradient(145deg, #392619, #2a1b13);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 16px 44px #0003;
+      }
+      .storybox {
+        max-width: 760px;
+        margin: 0 auto 24px;
+        text-align: left;
+      }
+      .storybox p {
+        line-height: 1.7;
+        color: #dfceb2;
+        margin: 8px 0;
+      }
+      .player-entry {
+        margin: 20px 0 16px;
+      }
+      .player-entry label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--gold2);
+        font-weight: 700;
+      }
+      .player-entry input {
+        width: 100%;
+        border: 1px solid #79552e;
+        border-radius: 10px;
+        padding: 13px 14px;
+        background: #1d140f;
+        color: var(--text);
+        font: inherit;
+      }
+      .player-entry input:focus {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .records-card {
+        max-width: 760px;
+        margin: 18px auto 0;
+        text-align: left;
+      }
+      .record-list {
+        display: grid;
+        gap: 9px;
+        margin-top: 14px;
+      }
+      .record-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        background: #24180f;
+        border: 1px solid #553a23;
+        border-radius: 10px;
+      }
+      .record-item strong {
+        color: var(--gold2);
+      }
+      .record-detail {
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin-top: 4px;
+      }
+      .record-result {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .record-result.won {
+        color: var(--green);
+      }
+      .record-result.lost {
+        color: var(--red);
+      }
+      .record-empty,
+      .record-status {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .record-status {
+        margin: 12px 0 0;
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 20px 0 26px;
+      }
+      .rule {
+        background: #271910;
+        border: 1px solid #533820;
+        border-radius: 11px;
+        padding: 13px;
+        color: #e5d3b4;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+      .rule b {
+        color: var(--gold);
+      }
+      .primary,
+      .secondary,
+      .hint-btn,
+      .back-btn {
+        border: 0;
+        border-radius: 10px;
+        font-weight: 700;
+        transition:
+          transform 0.16s,
+          filter 0.16s;
+      }
+      .primary {
+        background: var(--gold);
+        color: #28190d;
+        padding: 14px 24px;
+        box-shadow: 0 5px 0 #a87a20;
+      }
+      .primary:hover,
+      .secondary:hover,
+      .hint-btn:hover,
+      .back-btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-2px);
+      }
+      .hero .primary {
+        font-size: 1.05rem;
+        padding: 16px 34px;
+      }
+      .dashboard {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .stat {
+        background: #2a1c14;
+        border: 1px solid #553a23;
+        border-radius: 12px;
+        padding: 10px 14px;
+        min-width: 112px;
+      }
+      .stat span {
+        display: block;
+        color: var(--muted);
+        font: 0.66rem var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+      }
+      .stat strong {
+        display: block;
+        font: 500 1.15rem var(--mono);
+        margin-top: 4px;
+        color: var(--gold2);
+      }
+      .stat.timer.warning strong {
+        color: var(--red);
+        animation: pulse 1s infinite alternate;
+      }
+      @keyframes pulse {
+        to {
+          opacity: 0.55;
+        }
+      }
+      .code-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin: 14px 0 22px;
+      }
+      .code-label {
+        font: 0.72rem var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-right: 8px;
+      }
+      .digit-slot {
+        width: 42px;
+        height: 46px;
+        border: 1px dashed #896435;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: var(--gold);
+        font: 500 1.2rem var(--mono);
+        background: #2e2015;
+      }
+      .digit-slot.filled {
+        border-style: solid;
+        background: #413019;
+      }
+      .rooms-title {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        margin: 26px 0 14px;
+      }
+      .rooms-title h2 {
+        margin: 0;
+        color: var(--gold2);
+        font-size: 1.4rem;
+      }
+      .rooms-title small {
+        color: var(--muted);
+      }
+      .doors {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      .door {
+        position: relative;
+        min-height: 152px;
+        padding: 26px 12px 14px;
+        border: 2px solid #78522c;
+        border-radius: 55px 55px 13px 13px;
+        background: linear-gradient(180deg, #49301d, #2c1c12);
+        color: var(--text);
+        text-align: center;
+        box-shadow:
+          inset 0 0 0 5px #28190f,
+          0 9px 18px #0003;
+        transition: 0.18s;
+      }
+      .door:hover:not(:disabled) {
+        transform: translateY(-4px);
+        border-color: var(--gold);
+        color: var(--gold2);
+      }
+      .door:disabled {
+        cursor: default;
+        opacity: 0.68;
+      }
+      .door.done {
+        border-color: var(--green);
+        background: linear-gradient(180deg, #24402d, #22301e);
+      }
+      .door .num {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        font: 0.65rem var(--mono);
+        color: var(--gold);
+      }
+      .door .doorname {
+        display: block;
+        margin-top: 15px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+      .door .topic {
+        display: block;
+        color: var(--muted);
+        font-size: 0.72rem;
+        margin-top: 5px;
+      }
+      .door .lock {
+        display: block;
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: var(--gold);
+      }
+      .door.done .lock {
+        color: var(--green);
+      }
+      .gamehead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .back-btn {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid #674627;
+        padding: 8px 12px;
+      }
+      .progress {
+        color: var(--muted);
+        font: 0.8rem var(--mono);
+      }
+      .question-title {
+        font-size: clamp(1.35rem, 3vw, 2rem);
+        line-height: 1.2;
+        margin: 7px 0 18px;
+      }
+      .qprompt {
+        font-size: 1.02rem;
+        line-height: 1.65;
+        color: #e9dcc5;
+        margin: 0 0 18px;
+      }
+      .code {
+        white-space: pre-wrap;
+        overflow-x: auto;
+        background: #15120f;
+        color: #e8d9bd;
+        border: 1px solid #463321;
+        border-radius: 12px;
+        padding: 17px 19px;
+        font: 0.87rem/1.65 var(--mono);
+        margin: 16px 0;
+      }
+      .options {
+        display: grid;
+        gap: 10px;
+      }
+      .option {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        text-align: left;
+        width: 100%;
+        background: #352317;
+        border: 1px solid #664729;
+        color: var(--text);
+        border-radius: 12px;
+        padding: 13px 15px;
+        line-height: 1.5;
+      }
+      .option:hover:not(:disabled) {
+        border-color: var(--gold);
+        background: #422c1b;
+      }
+      .option .key {
+        flex: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        background: #4c351e;
+        color: var(--gold);
+        display: grid;
+        place-items: center;
+        font: 0.8rem var(--mono);
+      }
+      .option.correct {
+        border-color: var(--green);
+        background: #1e3929;
+      }
+      .option.correct .key {
+        background: #28583a;
+        color: #c2f3d1;
+      }
+      .option.wrong {
+        border-color: var(--red);
+        background: #48221d;
+      }
+      .option.wrong .key {
+        background: #71332c;
+        color: #ffd3ce;
+      }
+      .option:disabled {
+        cursor: default;
+        opacity: 0.78;
+      }
+      .feedback {
+        min-height: 28px;
+        margin: 13px 0 0;
+        line-height: 1.5;
+      }
+      .feedback.ok {
+        color: var(--green);
+      }
+      .feedback.bad {
+        color: var(--red);
+      }
+      .explanation {
+        border-left: 3px solid var(--green);
+        padding: 11px 14px;
+        background: #203326;
+        color: #d8eedc;
+        border-radius: 0 9px 9px 0;
+        line-height: 1.55;
+        margin: 12px 0;
+      }
+      .controls {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        margin-top: 18px;
+      }
+      .hint-btn {
+        background: #4b351a;
+        color: var(--gold2);
+        border: 1px solid #8c672f;
+        padding: 10px 14px;
+      }
+      .hint-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .secondary {
+        background: var(--gold);
+        color: #28190d;
+        padding: 11px 18px;
+      }
+      .secondary:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .center {
+        text-align: center;
+      }
+      .keypad-wrap {
+        max-width: 520px;
+        margin: 25px auto;
+      }
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        max-width: 280px;
+        margin: 20px auto;
+      }
+      .keypad button {
+        padding: 15px;
+        background: #382619;
+        border: 1px solid #74502d;
+        color: var(--gold2);
+        border-radius: 10px;
+        font: 500 1.15rem var(--mono);
+      }
+      .keypad button:hover {
+        background: #553a20;
+      }
+      .entry {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin: 20px;
+      }
+      .entry .digit-slot {
+        width: 40px;
+        height: 44px;
+      }
+      .end-icon {
+        font-size: 3.3rem;
+        margin: 15px;
+      }
+      .stars {
+        color: var(--gold);
+        font-size: 2.4rem;
+        letter-spacing: 0.12em;
+        margin: 12px;
+      }
+      .summary {
+        color: #e4d5bb;
+        line-height: 1.8;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translate(-50%, 20px);
+        opacity: 0;
+        background: #49311b;
+        color: var(--gold2);
+        border: 1px solid #896532;
+        border-radius: 10px;
+        padding: 11px 16px;
+        transition: 0.2s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      @media (max-width: 760px) {
+        .doors {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .door {
+          min-height: 136px;
+        }
+        .topline {
+          margin-bottom: 14px;
+        }
+        .wrap {
+          padding-top: 15px;
+        }
+        .storybox,
+        .card {
+          padding: 18px;
+        }
+        .stat {
+          flex: 1;
+          min-width: calc(50% - 10px);
+        }
+      }
+      @media (max-width: 420px) {
+        .record-item {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .record-result {
+          text-align: left;
+        }
+        .doors {
+          gap: 10px;
+        }
+        .door {
+          padding-left: 7px;
+          padding-right: 7px;
+        }
+        .door .doorname {
+          font-size: 0.88rem;
+        }
+        .rules {
+          grid-template-columns: 1fr;
+        }
+        .code-row {
+          gap: 6px;
+        }
+        .digit-slot {
+          width: 36px;
+          height: 40px;
+        }
+        .controls {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .controls button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="topline">
+        <div class="brand">◈ &nbsp; Field Notes / C Systems</div>
+        <div class="eyebrow">Training simulation · 07</div>
+      </header>
+      <section class="screen active" id="startScreen">
+        <div class="hero">
+          <div class="mark">⚗️</div>
+          <div class="eyebrow">A C programming escape room</div>
+          <h1>ESCAPE ROOM<span>THE LOST LABORATORY</span></h1>
+          <p class="lead">
+            Seven sealed rooms. Twenty C challenges. One exit code. The lab is counting down—can you
+            get out before the lights go dark?
+          </p>
+          <div class="storybox">
+            <div class="eyebrow">Recovered incident report</div>
+            <p>
+              You wake in a forgotten research wing, surrounded by cold terminals and locked doors.
+              The lead programmer left a fragment of the master access code in each room—but sealed
+              every fragment behind a programming puzzle.
+            </p>
+            <p>
+              Explore the laboratory in any order, solve all 20 questions, and gather the seven
+              digits. Then enter them in room order to unlock the exit.
+            </p>
+            <div class="rules">
+              <div class="rule">
+                <b>⏱ 30 minutes</b><br />Wrong answers cost 30 seconds; wrong exit codes cost 20.
+              </div>
+              <div class="rule">
+                <b>✦ 3 hints</b><br />Each removes two wrong choices and costs 20 seconds.
+              </div>
+              <div class="rule">
+                <b>⌨ Keyboard ready</b><br />Press 1–4 to choose; Enter to continue.
+              </div>
+              <div class="rule">
+                <b>🚪 Any order</b><br />Finish a room to reveal its secret digit.
+              </div>
+            </div>
+            <div class="player-entry">
+              <label for="playerName">Player name</label>
+              <input
+                id="playerName"
+                type="text"
+                maxlength="24"
+                autocomplete="nickname"
+                placeholder="Enter your name"
+                onkeydown="if (event.key === 'Enter') startGame()"
+              />
+              <p id="nameFeedback" class="feedback bad" aria-live="polite"></p>
+            </div>
+            <button class="primary" onclick="startGame()">Enter the laboratory&nbsp; →</button>
+          </div>
+          <section class="card records-card" aria-labelledby="recordsTitle">
+            <div class="eyebrow" id="recordsTitle">Saved records · this browser</div>
+            <div class="record-list" id="recordList"></div>
+          </section>
+        </div>
+      </section>
+      <section class="screen" id="hubScreen">
+        <div class="dashboard">
+          <div class="stat timer" id="timerStat">
+            <span>Time left</span><strong id="timer">30:00</strong>
+          </div>
+          <div class="stat"><span>Hints left</span><strong id="hintsStat">3 / 3</strong></div>
+          <div class="stat">
+            <span>Digits collected</span><strong id="digitsStat">0 / 7</strong>
+          </div>
+          <div class="stat"><span>Mistakes</span><strong id="mistakesStat">0</strong></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Exit sequence · room order</div>
+          <div class="code-row" id="codeRow"></div>
+          <div class="rooms-title">
+            <h2>Choose your next room</h2>
+            <small>Open in any order</small>
+          </div>
+          <div class="doors" id="doors"></div>
+        </div>
+      </section>
+      <section class="screen" id="roomScreen">
+        <div class="gamehead">
+          <button class="back-btn" onclick="showHub()">← Laboratory map</button>
+          <div class="progress" id="progress"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" id="roomEyebrow"></div>
+          <h2 class="question-title" id="qTitle"></h2>
+          <p class="qprompt" id="qPrompt"></p>
+          <pre class="code" id="qCode" hidden></pre>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div id="explanation"></div>
+          <div class="controls">
+            <button class="hint-btn" id="hintButton" onclick="useHint()">
+              ✦ Use a hint <span id="hintCost"></span></button
+            ><button class="secondary" id="nextButton" onclick="nextQuestion()" disabled>
+              Check answer
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="screen" id="keypadScreen">
+        <div class="center">
+          <div class="eyebrow">Final security console</div>
+          <h2 class="question-title">Enter the exit code</h2>
+          <p class="lead">Use the digits in room order, from Data Chamber to Loop Labyrinth.</p>
+        </div>
+        <div class="card keypad-wrap">
+          <div class="eyebrow">Code from the rooms · room order</div>
+          <div class="code-row final-code" id="finalCode" aria-label="Complete seven-digit exit code"></div>
+          <div class="entry" id="entry"></div>
+          <div class="keypad" id="keypad"></div>
+          <div class="center">
+            <button class="secondary" onclick="submitCode()">Unlock the exit</button>
+            <p id="keyFeedback" class="feedback" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+      <section class="screen" id="endScreen">
+        <div class="card center">
+          <div class="end-icon" id="endIcon"></div>
+          <div class="eyebrow" id="endEyebrow"></div>
+          <h2 class="question-title" id="endTitle"></h2>
+          <div id="endDetails" class="summary"></div>
+          <div id="starRating" class="stars"></div>
+          <p id="recordSaved" class="record-status" aria-live="polite"></p>
+          <button class="primary" onclick="showStart()">Play again&nbsp; ↻</button>
+        </div>
+      </section>
+    </main>
+    <div id="toast" class="toast"></div>
+    <script>
+      // Edit or add questions here. Keep each room's questions together; correct is the answer text.
+      const QUESTIONS = [
+        {
+          room: 0,
+          title: "The blueprint",
+          prompt: "What does this program print?",
+          code: 'struct Point { int x; int y; };\nstruct Point p = {3, 5};\nprintf("%d", p.x + p.y);',
+          options: ["8", "35", "5", "Compilation error"],
+          correct: "8",
+          explanation: "The initializer assigns x = 3 and y = 5. Their sum is 8.",
+        },
+        {
+          room: 0,
+          title: "Member access",
+          prompt: "Which operator accesses a member through a structure pointer?",
+          code: "struct Student { int year; };\nstruct Student *s = &student;",
+          options: ["->", "*", "::", "."],
+          correct: "->",
+          explanation:
+            "The arrow operator combines dereferencing and member access: s->year is equivalent to (*s).year.",
+        },
+        {
+          room: 0,
+          title: "Structure copy",
+          prompt: "What is printed after this structure is copied?",
+          code: 'struct Box { int size; };\nstruct Box a = {4};\nstruct Box b = a;\nb.size = 9;\nprintf("%d %d", a.size, b.size);',
+          options: ["4 9", "9 9", "4 4", "Undefined behavior"],
+          correct: "4 9",
+          explanation: "Structure assignment copies the member values. Changing b does not change a.",
+        },
+        {
+          room: 1,
+          title: "Return value",
+          prompt: "What is the output?",
+          code: 'int twice(int n) { return n * 2; }\nint main(void) {\n  printf("%d", twice(6));\n}',
+          options: ["12", "6", "36", "0"],
+          correct: "12",
+          explanation: "twice returns its argument multiplied by 2, so twice(6) is 12.",
+        },
+        {
+          room: 1,
+          title: "Local scope",
+          prompt: "What does this program print?",
+          code: 'int value = 10;\nvoid show(void) {\n  int value = 3;\n  printf("%d", value);\n}',
+          options: ["3", "10", "13", "Compilation error"],
+          correct: "3",
+          explanation: "The local variable shadows the global variable inside show.",
+        },
+        {
+          room: 1,
+          title: "Pass by value",
+          prompt: "What is printed?",
+          code: 'void change(int n) { n = 99; }\nint main(void) {\n  int x = 7; change(x);\n  printf("%d", x);\n}',
+          options: ["7", "99", "0", "Undefined behavior"],
+          correct: "7",
+          explanation: "C passes arguments by value. change modifies its local copy, not x.",
+        },
+        {
+          room: 2,
+          title: "Address and value",
+          prompt: "What is the output?",
+          code: 'int x = 11;\nint *p = &x;\nprintf("%d", *p);',
+          options: ["11", "Address of x", "0", "Compilation error"],
+          correct: "11",
+          explanation: "p stores x’s address; dereferencing p reads the value stored there.",
+        },
+        {
+          room: 2,
+          title: "Pointer update",
+          prompt: "What is printed?",
+          code: 'int n = 4;\nint *p = &n;\n*p += 3;\nprintf("%d", n);',
+          options: ["7", "4", "3", "Address of n"],
+          correct: "7",
+          explanation: "*p refers to n, so adding 3 through p changes n to 7.",
+        },
+        {
+          room: 2,
+          title: "Pointer arithmetic",
+          prompt: "What value does this print?",
+          code: 'int a[] = {2, 6, 10};\nint *p = a;\nprintf("%d", *(p + 2));',
+          options: ["10", "6", "2", "Address of a[2]"],
+          correct: "10",
+          explanation: "p + 2 points to the third element, a[2], whose value is 10.",
+        },
+        {
+          room: 2,
+          title: "Null pointers",
+          prompt: "Which statement safely checks whether p is null?",
+          code: "int *p = NULL;",
+          options: ["if (p == NULL)", "if (*p == NULL)", "if (p = NULL)", "if (p[0])"],
+          correct: "if (p == NULL)",
+          explanation: "Compare the pointer itself with NULL. Dereferencing a null pointer is invalid.",
+        },
+        {
+          room: 3,
+          title: "Array indexing",
+          prompt: "What is printed?",
+          code: 'int a[] = {5, 8, 12, 20};\nprintf("%d", a[1] + a[3]);',
+          options: ["28", "25", "32", "13"],
+          correct: "28",
+          explanation: "Array indexes start at zero: a[1] is 8 and a[3] is 20.",
+        },
+        {
+          room: 3,
+          title: "Array length",
+          prompt: "How many elements are in values?",
+          code: "int values[] = {4, 7, 9, 12, 15};",
+          options: ["5", "4", "6", "15"],
+          correct: "5",
+          explanation: "There are five initializers, so the array contains five int elements.",
+        },
+        {
+          room: 3,
+          title: "Loop through an array",
+          prompt: "What is printed?",
+          code: 'int a[] = {1, 2, 3};\nint sum = 0;\nfor (int i = 0; i < 3; i++) sum += a[i];\nprintf("%d", sum);',
+          options: ["6", "5", "3", "123"],
+          correct: "6",
+          explanation: "The loop adds each element: 1 + 2 + 3 = 6.",
+        },
+        {
+          room: 4,
+          title: "String terminator",
+          prompt: "What does strlen return?",
+          code: 'char word[] = "code";\nprintf("%zu", strlen(word));',
+          options: ["4", "5", "3", "Depends on memory"],
+          correct: "4",
+          explanation:
+            "strlen counts characters before the null terminator. The terminator is not included.",
+        },
+        {
+          room: 4,
+          title: "Character access",
+          prompt: "What is printed?",
+          code: 'char s[] = "LAB";\nprintf("%c", s[1]);',
+          options: ["A", "L", "B", "\0"],
+          correct: "A",
+          explanation: "String characters use zero-based indexes: s[0] is L and s[1] is A.",
+        },
+        {
+          room: 4,
+          title: "Compare strings",
+          prompt: "Which function compares the contents of two C strings?",
+          code: '#include <string.h>\nchar a[] = "lab";\nchar b[] = "lab";',
+          options: ["strcmp(a, b)", "a == b", "strcpy(a, b)", "strlen(a, b)"],
+          correct: "strcmp(a, b)",
+          explanation: "strcmp compares string contents and returns 0 when the strings are equal.",
+        },
+        {
+          room: 5,
+          title: "Choose a path",
+          prompt: "What is printed?",
+          code: 'int x = 7;\nif (x % 2 == 0)\n  printf("even");\nelse\n  printf("odd");',
+          options: ["odd", "even", "7", "Nothing"],
+          correct: "odd",
+          explanation: "7 % 2 is 1, so the condition is false and the else branch runs.",
+        },
+        {
+          room: 5,
+          title: "Switch case",
+          prompt: "What is printed?",
+          code: 'int code = 2;\nswitch (code) {\n  case 1: printf("A"); break;\n  case 2: printf("B"); break;\n  default: printf("C");\n}',
+          options: ["B", "A", "C", "BC"],
+          correct: "B",
+          explanation: "Case 2 matches, prints B, and break exits the switch.",
+        },
+        {
+          room: 6,
+          title: "Count the steps",
+          prompt: "What is printed?",
+          code: 'int i;\nfor (i = 1; i <= 4; i++) { }\nprintf("%d", i);',
+          options: ["5", "4", "3", "1"],
+          correct: "5",
+          explanation:
+            "After the iteration where i is 4, the increment makes i equal 5; then the condition fails.",
+        },
+        {
+          room: 6,
+          title: "While loop",
+          prompt: "What is printed?",
+          code: 'int n = 3;\nwhile (n > 0) {\n  printf("%d", n);\n  n--;\n}',
+          options: ["321", "123", "333", "32"],
+          correct: "321",
+          explanation: "The loop prints 3, then 2, then 1 as n decreases until it reaches zero.",
+        },
+      ];
+      const ROOMS = [
+        { name: "Data Chamber", topic: "Structure", count: 3 },
+        { name: "Function Foundry", topic: "Functions", count: 3 },
+        { name: "Pointer Pit", topic: "Pointers", count: 4 },
+        { name: "Array Archive", topic: "Arrays", count: 3 },
+        { name: "String Sanctum", topic: "Strings", count: 3 },
+        { name: "Decision Deck", topic: "Control Flow · Selection", count: 2 },
+        { name: "Loop Labyrinth", topic: "Control Flow · Repetition", count: 2 },
+      ];
+      let roomState,
+        digits,
+        timerSeconds,
+        timerId,
+        hintsLeft,
+        mistakes,
+        hintsUsed,
+        currentRoom,
+        questionOrder,
+        qIndex,
+        answered,
+        chosen,
+        entry,
+        playerName,
+        gameActive = false;
+      const $ = (id) => document.getElementById(id);
+      const RECORDS_KEY = "lostLabRecordsV1";
+      const PLAYER_NAME_KEY = "lostLabPlayerName";
+      function getRecords() {
+        try {
+          const records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
+          return Array.isArray(records) ? records : [];
+        } catch {
+          return [];
+        }
+      }
+      function saveRecord(won, stars) {
+        const record = {
+          name: playerName,
+          won,
+          stars,
+          timeLeft: timerSeconds,
+          digitsFound: roomState.filter((room) => room.done).length,
+          mistakes,
+          hintsUsed,
+          date: Date.now(),
+        };
+        try {
+          const records = getRecords();
+          records.push(record);
+          records.sort(
+            (a, b) =>
+              Number(b.won) - Number(a.won) ||
+              b.stars - a.stars ||
+              b.timeLeft - a.timeLeft ||
+              a.mistakes - b.mistakes ||
+              a.hintsUsed - b.hintsUsed,
+          );
+          localStorage.setItem(RECORDS_KEY, JSON.stringify(records.slice(0, 20)));
+          renderRecords();
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      function renderRecords() {
+        const list = $("recordList");
+        if (!list) return;
+        const records = getRecords().slice(0, 5);
+        list.replaceChildren();
+        if (records.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "record-empty";
+          empty.textContent = "No records yet. Complete a run to save your first result.";
+          list.append(empty);
+          return;
+        }
+        records.forEach((record) => {
+          const item = document.createElement("div");
+          item.className = "record-item";
+          const player = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = record.name || "Player";
+          const detail = document.createElement("span");
+          detail.className = "record-detail";
+          detail.textContent =
+            formatTime(record.timeLeft || 0) +
+            " left · " +
+            (record.mistakes || 0) +
+            " mistakes · " +
+            (record.hintsUsed || 0) +
+            " hints · " +
+            new Date(record.date).toLocaleDateString();
+          player.append(name, detail);
+          const result = document.createElement("strong");
+          result.className = "record-result " + (record.won ? "won" : "lost");
+          result.textContent = record.won
+            ? "ESCAPED · " + record.stars + " ★"
+            : "FAILED · " + (record.digitsFound || 0) + "/7";
+          item.append(player, result);
+          list.append(item);
+        });
+      }
+      function show(id) {
+        document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+        $(id).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function showStart() {
+        clearInterval(timerId);
+        gameActive = false;
+        show("startScreen");
+      }
+      function startGame() {
+        playerName = $("playerName").value.trim().replace(/\s+/g, " ");
+        if (!playerName) {
+          $("nameFeedback").textContent = "Enter your name before starting.";
+          $("playerName").focus();
+          return;
+        }
+        $("nameFeedback").textContent = "";
+        try {
+          localStorage.setItem(PLAYER_NAME_KEY, playerName);
+        } catch {
+          // The game can still be played if browser storage is unavailable.
+        }
+        roomState = ROOMS.map(() => ({ done: false }));
+        digits = ROOMS.map(() => String(Math.floor(Math.random() * 10)));
+        timerSeconds = 1800;
+        hintsLeft = 3;
+        mistakes = 0;
+        hintsUsed = 0;
+        gameActive = true;
+        updateStats();
+        renderHub();
+        show("hubScreen");
+        clearInterval(timerId);
+        timerId = setInterval(tick, 1000);
+      }
+      function tick() {
+        if (!gameActive) return;
+        timerSeconds = Math.max(0, timerSeconds - 1);
+        updateStats();
+        if (timerSeconds <= 0) finish(false);
+      }
+      function penalize(sec) {
+        timerSeconds = Math.max(0, timerSeconds - sec);
+        updateStats();
+        if (timerSeconds <= 0) finish(false);
+      }
+      function formatTime(s) {
+        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      }
+      function updateStats() {
+        $("timer").textContent = formatTime(timerSeconds);
+        $("timerStat").classList.toggle("warning", timerSeconds < 120);
+        $("hintsStat").textContent = hintsLeft + " / 3";
+        $("digitsStat").textContent = roomState
+          ? roomState.filter((r) => r.done).length + " / 7"
+          : "0 / 7";
+        $("mistakesStat").textContent = mistakes;
+      }
+      function renderHub() {
+        const row = $("codeRow");
+        row.innerHTML = '<span class="code-label">Code from the rooms</span>';
+        ROOMS.forEach((r, i) => {
+          const s = document.createElement("div");
+          s.className = "digit-slot" + (roomState[i].done ? " filled" : "");
+          s.textContent = roomState[i].done ? digits[i] : "·";
+          s.title = r.name;
+          row.append(s);
+        });
+        const doors = $("doors");
+        doors.innerHTML = "";
+        ROOMS.forEach((r, i) => {
+          const b = document.createElement("button");
+          b.className = "door" + (roomState[i].done ? " done" : "");
+          b.innerHTML =
+            '<span class="num">ROOM 0' +
+            (i + 1) +
+            '</span><span class="doorname">' +
+            r.name +
+            '</span><span class="topic">' +
+            r.topic +
+            '</span><span class="lock">' +
+            (roomState[i].done ? "✓ Digit secured" : "▣ Enter room") +
+            "</span>";
+          b.disabled = roomState[i].done;
+          b.onclick = () => openRoom(i);
+          doors.append(b);
+        });
+        if (roomState.every((r) => r.done)) {
+          show("keypadScreen");
+          setupKeypad();
+        }
+      }
+      function showHub() {
+        renderHub();
+        show("hubScreen");
+      }
+      function openRoom(i) {
+        if (!gameActive || roomState[i].done) return;
+        currentRoom = i;
+        questionOrder = QUESTIONS.map((q, n) => (q.room === i ? n : -1)).filter((n) => n >= 0);
+        qIndex = 0;
+        show("roomScreen");
+        renderQuestion();
+      }
+      function shuffle(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      function renderQuestion() {
+        answered = false;
+        chosen = null;
+        const q = QUESTIONS[questionOrder[qIndex]];
+        $("roomEyebrow").textContent = ROOMS[currentRoom].name + " · " + ROOMS[currentRoom].topic;
+        $("progress").textContent = "QUESTION " + (qIndex + 1) + " / " + questionOrder.length;
+        $("qTitle").textContent = q.title;
+        $("qPrompt").textContent = q.prompt;
+        $("qCode").textContent = q.code || "";
+        $("qCode").hidden = !q.code;
+        $("feedback").textContent = "";
+        $("feedback").className = "feedback";
+        $("explanation").innerHTML = "";
+        $("nextButton").disabled = true;
+        $("nextButton").textContent = "Check answer";
+        $("hintButton").disabled = hintsLeft <= 0;
+        $("hintCost").textContent = "(−20 sec)";
+        const opts = shuffle(q.options.map((text, i) => ({ text, correct: text === q.correct })));
+        const list = $("options");
+        list.innerHTML = "";
+        opts.forEach((o, i) => {
+          const b = document.createElement("button");
+          b.className = "option";
+          b.dataset.correct = String(o.correct);
+          b.innerHTML = '<span class="key">' + (i + 1) + "</span><span>" + escapeHtml(o.text) + "</span>";
+          b.onclick = () => choose(b);
+          list.append(b);
+        });
+      }
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      }
+      function choose(btn) {
+        if (answered || !gameActive) return;
+        chosen = btn;
+        const good = btn.dataset.correct === "true";
+        if (good) {
+          answered = true;
+          btn.classList.add("correct");
+          document.querySelectorAll(".option").forEach((b) => (b.disabled = true));
+          const q = QUESTIONS[questionOrder[qIndex]];
+          $("feedback").textContent = "Correct. The lab has recorded your answer.";
+          $("feedback").className = "feedback ok";
+          $("explanation").innerHTML =
+            '<div class="explanation"><b>Why:</b> ' + escapeHtml(q.explanation) + "</div>";
+          $("nextButton").textContent =
+            qIndex === questionOrder.length - 1 ? "Secure room digit" : "Next question";
+          $("nextButton").disabled = false;
+        } else {
+          mistakes++;
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          $("feedback").textContent = "Not quite. 30 seconds deducted. Try another option.";
+          $("feedback").className = "feedback bad";
+          updateStats();
+          penalize(30);
+        }
+      }
+      function useHint() {
+        if (hintsLeft <= 0 || answered || !gameActive) return;
+        const wrong = [...document.querySelectorAll(".option")].filter(
+          (b) => b.dataset.correct !== "true" && !b.disabled,
+        );
+        shuffle(wrong)
+          .slice(0, 2)
+          .forEach((b) => {
+            b.disabled = true;
+            b.style.opacity = ".38";
+          });
+        hintsLeft--;
+        hintsUsed++;
+        updateStats();
+        $("hintButton").disabled = hintsLeft <= 0;
+        toast("Hint used · 20 seconds deducted");
+        penalize(20);
+      }
+      function nextQuestion() {
+        if (!answered) {
+          if (chosen) choose(chosen);
+          return;
+        }
+        if (qIndex < questionOrder.length - 1) {
+          qIndex++;
+          renderQuestion();
+        } else {
+          roomState[currentRoom].done = true;
+          updateStats();
+          renderHub();
+          if (roomState.every((r) => r.done)) {
+            setupKeypad();
+            show("keypadScreen");
+          } else {
+            showHub();
+          }
+        }
+      }
+      function setupKeypad() {
+        entry = [];
+        const finalCode = $("finalCode");
+        finalCode.replaceChildren();
+        digits.forEach((digit, index) => {
+          const slot = document.createElement("div");
+          slot.className = "digit-slot filled";
+          slot.textContent = digit;
+          slot.title = ROOMS[index].name;
+          finalCode.append(slot);
+        });
+        renderEntry();
+        const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "C"];
+        $("keypad").innerHTML = "";
+        keys.forEach((k) => {
+          const b = document.createElement("button");
+          b.textContent = k;
+          b.onclick = () => {
+            if (k === "C") entry = [];
+            else if (k === "⌫") entry.pop();
+            else if (entry.length < 7) entry.push(k);
+            renderEntry();
+          };
+          $("keypad").append(b);
+        });
+        $("keyFeedback").textContent = "";
+      }
+      function renderEntry() {
+        $("entry").innerHTML = "";
+        for (let i = 0; i < 7; i++) {
+          const s = document.createElement("div");
+          s.className = "digit-slot" + (entry && entry[i] ? " filled" : "");
+          s.textContent = (entry && entry[i]) || "·";
+          $("entry").append(s);
+        }
+      }
+      function submitCode() {
+        if (entry.length !== 7) {
+          $("keyFeedback").textContent = "Enter all seven digits first.";
+          $("keyFeedback").className = "feedback bad";
+          return;
+        }
+        if (entry.join("") === digits.join("")) finish(true);
+        else {
+          $("keyFeedback").textContent = "Incorrect code. 20 seconds deducted; try again.";
+          $("keyFeedback").className = "feedback bad";
+          entry = [];
+          renderEntry();
+          mistakes++;
+          updateStats();
+          penalize(20);
+        }
+      }
+      function finish(won) {
+        if (!gameActive) return;
+        gameActive = false;
+        clearInterval(timerId);
+        show("endScreen");
+        $("endIcon").textContent = won ? "🚪✨" : "⏳";
+        $("endEyebrow").textContent = won ? "Access granted" : "Laboratory sealed";
+        $("endTitle").textContent = won ? "You escaped the lost laboratory!" : "Time ran out";
+        $("starRating").textContent = "";
+        let stars = 0;
+        if (won) {
+          stars = timerSeconds >= 600 && mistakes <= 2 ? 3 : timerSeconds >= 240 ? 2 : 1;
+          $("starRating").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+          $("endDetails").innerHTML =
+            "Player: <b>" +
+            escapeHtml(playerName) +
+            "</b><br>Time left: <b>" +
+            formatTime(timerSeconds) +
+            "</b><br>Mistakes: <b>" +
+            mistakes +
+            "</b><br>Hints used: <b>" +
+            hintsUsed +
+            "</b><br>Rating: <b>" +
+            stars +
+            " / 3 stars</b>";
+        } else {
+          $("endDetails").innerHTML =
+            "Player: <b>" +
+            escapeHtml(playerName) +
+            "</b><br>Digits found: <b>" +
+            roomState.filter((r) => r.done).length +
+            " / 7</b><br>Mistakes: <b>" +
+            mistakes +
+            "</b><br><br>The lab has gone dark. Regroup and try again.";
+        }
+        const saved = saveRecord(won, stars);
+        $("recordSaved").textContent = saved
+          ? "This result was saved in this browser."
+          : "This browser could not save the result.";
+      }
+      function toast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 1600);
+      }
+      document.addEventListener("keydown", (e) => {
+        if (!$("roomScreen").classList.contains("active")) return;
+        if (e.key >= "1" && e.key <= "4") {
+          const b = document.querySelectorAll(".option")[Number(e.key) - 1];
+          if (b && !b.disabled) choose(b);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (answered) nextQuestion();
+          else if (chosen) choose(chosen);
+        }
+      });
+      try {
+        $("playerName").value = localStorage.getItem(PLAYER_NAME_KEY) || "";
+      } catch {
+        // The name field stays blank if browser storage is unavailable.
+      }
+      renderRecords();
+    </script>
+  </body>
+</html>
